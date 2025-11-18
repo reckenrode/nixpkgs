@@ -5,14 +5,14 @@
 # nix build .#legacyPackages.aarch64-darwin.mesa
 rec {
   pname = "mesa";
-  version = "26.3.1";
+  version = "26.3.1-unstable-2026-11-29";
 
   src = fetchFromGitLab {
     domain = "gitlab.freedesktop.org";
     owner = "mesa";
     repo = "mesa";
-    rev = "mesa-${version}";
-    hash = "sha256-wOftyyAhQT/gtCZrmVPnqkSPvUKJlSExTe0++5MZj44=";
+    rev = "6faf5977d56fb4d7b859a6047590e30b2573f811";
+    hash = "sha256-zo/RbDqDdoxg8TZlUYP/101c4djYPX49maQToWPZq+s=";
   };
 
   meta = {
