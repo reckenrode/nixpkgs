@@ -43,6 +43,11 @@ buildNodejs {
       ./use-correct-env-in-tests.patch
       ./bin-sh-node-run-v22.patch
       ./use-nix-codesign.patch
+      # Backport upstream patch to reduce the flakiness of test-worker-memory.
+      (fetchpatch2 {
+        url = "https://github.com/nodejs/node/commit/528ff04af5de708275bf0f71f8faf06e14df2d54.patch?full_index=1";
+        hash = "sha256-xRr4C9DJIG0gs/fkEKdIHAyZ07Gpb7NjmkTY/T7wX7k=";
+      })
     ]
     ++ gypPatches;
 }
