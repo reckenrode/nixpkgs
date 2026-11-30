@@ -3,6 +3,7 @@
   lib,
   buildPackages,
   pkgArches,
+  pkgsCross,
   makeSetupHook,
   pname,
   version,
@@ -65,6 +66,7 @@
   mingwSupport ? stdenv.hostPlatform.isAarch64,
   waylandSupport ? false,
   x11Support ? false,
+  fexSupport ? false,
   ffmpegSupport ? false,
   embedInstallers ? false,
   smartcardSupport ? false,
@@ -339,6 +341,18 @@ stdenv.mkDerivation (
           (map (links "share/wine/gecko") geckos) ++ (map (links "share/wine/mono") monos)
         )}
       ''
+      + lib.optionalString fexSupport (
+        ''
+          declare -A jitDlls=(
+            [xtajit.dll]=${pkgsCross.mingw-ucrt-aarch64.fex-dlls}/lib/wine/aarch64-windows/libwow64fex.dll
+            [xtajit64.dll]=${pkgsCross.mingw-ucrt-arm64ec.fex-dlls}/lib/wine/aarch64-windows/libarm64ecfex.dll
+          )
+          for dll in "''${!jitDlls[@]}"; do
+            test -e "$out/lib/wine/aarch64-windows/$dll" && rm "$out/lib/wine/aarch64-windows/$dll"
+            ln -s "''${jitDlls[$dll]}" "$out/lib/wine/aarch64-windows/$dll"
+          done
+        ''
+      )
       + lib.optionalString gstreamerSupport ''
         # Wrapping Wine is tricky.
         # https://github.com/NixOS/nixpkgs/issues/63170
