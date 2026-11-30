@@ -116,6 +116,7 @@ in
     // {
       pname = "wine-wow64";
       inherit version patches;
+      fexSupport = pkgs.stdenv.hostPlatform.isAarch64; # To include the FEX DLLs in $out/lib/aarch64-windows.
       mingwSupport = true; # Required because we request "--enable-archs=x86_64"
       pkgArches = [ pkgs ];
       geckos = [ gecko64 ];
