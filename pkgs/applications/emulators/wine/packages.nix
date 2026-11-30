@@ -28,8 +28,6 @@ let
     mono
     ;
 
-  llvm-mingw = callPackage ./llvm-mingw.nix { };
-
   # Args to pass through to base.nix (support flags, etc.)
   baseArgs = removeAttrs args [
     "stdenv_32bit"
@@ -75,7 +73,7 @@ in
       pkgArches = [ pkgs ];
       mingwGccs =
         if pkgs.stdenv.hostPlatform.isAarch64 then
-          [ llvm-mingw ]
+          [ pkgs.llvm-mingw ]
         else
           with pkgsCross; [ mingw-msvcrt-x86_64.buildPackages.gcc ];
       geckos = [ gecko64 ];
@@ -128,7 +126,7 @@ in
       pkgArches = [ pkgs ];
       mingwGccs =
         if pkgs.stdenv.hostPlatform.isAarch64 then
-          [ llvm-mingw ]
+          [ pkgs.llvm-mingw ]
         else
           with pkgsCross;
           [
