@@ -6,7 +6,6 @@
   pname,
   version,
   src,
-  mingwGccs,
   monos,
   geckos,
   platforms,
@@ -14,6 +13,7 @@
   flex,
   fontforge,
   gettext,
+  llvm-mingw,
   makeBinaryWrapper,
   pkg-config,
   nixosTests,
@@ -72,15 +72,6 @@ let
   prevConfigFlags = configureFlags;
 
   toBuildInputs = pkgArches: archPkgs: lib.concatLists (map archPkgs pkgArches);
-
-  setupHookDarwin = makeSetupHook {
-    name = "darwin-mingw-hook";
-    substitutions = {
-      darwinSuffixSalt = stdenv.cc.suffixSalt;
-      mingwGccsSuffixSalts = map (gcc: gcc.suffixSalt) mingwGccs;
-    };
-    meta.license = lib.licenses.mit;
-  } ./setup-hook-darwin.sh;
 
   # Building Wine with these flags isn't supported on Darwin. Using any of them will result in an evaluation failures
   # because they will put Darwin in `meta.badPlatforms`.
@@ -148,9 +139,7 @@ stdenv.mkDerivation (
         pkg-config
       ]
       ++ lib.optional gettextSupport gettext
-      ++ lib.optionals mingwSupport (
-        mingwGccs ++ lib.optional stdenv.hostPlatform.isDarwin setupHookDarwin
-      );
+      ++ lib.optional mingwSupport llvm-mingw;
 
     buildInputs =
       lib.optionals useStaging (

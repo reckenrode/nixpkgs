@@ -3,7 +3,6 @@
   lib,
   pkgs,
   pkgsi686Linux,
-  pkgsCross,
   callPackage,
   replaceVars,
   moltenvk,
@@ -59,7 +58,7 @@ in
         ;
       pkgArches = [ pkgsi686Linux ];
       geckos = [ gecko32 ];
-      mingwGccs = with pkgsCross; [ mingw-msvcrt-i686.buildPackages.gcc ];
+      inherit llvm-mingw;
       monos = [ mono ];
       platforms = [
         "i686-linux"
@@ -73,12 +72,8 @@ in
       pname = "wine64";
       inherit version patches;
       pkgArches = [ pkgs ];
-      mingwGccs =
-        if pkgs.stdenv.hostPlatform.isAarch64 then
-          [ llvm-mingw ]
-        else
-          with pkgsCross; [ mingw-msvcrt-x86_64.buildPackages.gcc ];
       geckos = [ gecko64 ];
+      inherit llvm-mingw;
       monos = [ mono ];
       configureFlags =
         if pkgs.stdenv.hostPlatform.isAarch64 then [ "--enable-archs=aarch64" ] else [ "--enable-win64" ];
@@ -103,10 +98,7 @@ in
         gecko32
         gecko64
       ];
-      mingwGccs = with pkgsCross; [
-        mingw-msvcrt-i686.buildPackages.gcc
-        mingw-msvcrt-x86_64.buildPackages.gcc
-      ];
+      inherit llvm-mingw;
       monos = [ mono ];
       buildScript = replaceVars ./builder-wow.sh {
         # pkgconfig has trouble picking the right architecture
@@ -126,16 +118,8 @@ in
       inherit version patches;
       mingwSupport = true; # Required because we request "--enable-archs=x86_64"
       pkgArches = [ pkgs ];
-      mingwGccs =
-        if pkgs.stdenv.hostPlatform.isAarch64 then
-          [ llvm-mingw ]
-        else
-          with pkgsCross;
-          [
-            mingw-msvcrt-i686.buildPackages.gcc
-            mingw-msvcrt-x86_64.buildPackages.gcc
-          ];
       geckos = [ gecko64 ];
+      inherit llvm-mingw;
       monos = [ mono ];
       configureFlags =
         if pkgs.stdenv.hostPlatform.isAarch64 then
